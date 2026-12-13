@@ -252,7 +252,9 @@ function nextFromShuffleBag(pool, storageKey) {
 
 let reqJson = {};
 try {
-  if ($request.body) reqJson = JSON.parse($request.body);
+  if (typeof $request !== "undefined" && $request.body) {
+    reqJson = JSON.parse($request.body);
+  }
 } catch (e) {
   reqJson = {};
 }
@@ -311,12 +313,10 @@ if (isQuote) {
 }
 
 $done({
-  response: {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store, no-cache, must-revalidate"
-    },
-    body: JSON.stringify(fakeResp)
-  }
+  status: 200,
+  headers: {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store, no-cache, must-revalidate"
+  },
+  body: JSON.stringify(fakeResp)
 });
