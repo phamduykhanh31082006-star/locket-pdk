@@ -313,9 +313,11 @@ if (isQuote) {
 }
 
 $done({
-  status: 200,
-  headers: {
-    "content-type": "application/json; charset=utf-8"
-  },
-  body: JSON.stringify(fakeResp)
+  response: {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    body: JSON.stringify(fakeResp)
+  }
 });
