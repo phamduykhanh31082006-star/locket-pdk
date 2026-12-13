@@ -315,8 +315,7 @@ if (isQuote) {
 $done({
   status: 200,
   headers: {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store, no-cache, must-revalidate"
+    "content-type": "application/json; charset=utf-8"
   },
   body: JSON.stringify(fakeResp)
 });
