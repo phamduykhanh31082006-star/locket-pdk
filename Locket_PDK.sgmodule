@@ -1,19 +1,22 @@
-#!name=PDKteam Locket Gold VIP
-#!desc=Mở khóa Locket Gold, Remote Config và bộ Caption PDKteam VIP (khoapp.click)
+#!name=PDKteam Locket Gold VIP (Fixed)
+#!desc=Mở khóa Locket Gold, hiện ngày tham gia, Remote Config và Aa+ (Tin nóng & Trích dẫn) cho Shadowrocket VPN
 #!system=ios
 
 [Script]
-# 1. Kích hoạt Locket Gold (RevenueCat)
-PDK_Gold = type=http-response,pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^\/]+$),requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/revenuecat.js
+# 0. Xóa ETag/If-None-Match trên Request để ép server trả full body (tránh lỗi 304 trên Shadowrocket VPN)
+PDK_StripETag = type=http-request,pattern=^https:\/\/(api\.revenuecat\.com|firebaseremoteconfig\.googleapis\.com)\/.+,requires-body=0,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/strip_etag.js
+
+# 1. Kích hoạt Locket Gold & Ngày tham gia (RevenueCat)
+PDK_Gold = type=http-response,pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^\/]+$),requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/revenuecat.js
 
 # 2. Mở khóa Firebase Remote Config
-PDK_RemoteConfig = type=http-response,pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.+\/namespaces\/firebase:fetch,requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/remote_config.js
+PDK_RemoteConfig = type=http-response,pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.+\/namespaces\/firebase:fetch,requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/remote_config.js
 
-# 3. Nạp danh mục Overlay & Caption VIP
-PDK_Overlay = type=http-response,pattern=^https:\/\/api\.locketcamera\.com\/.*getMomentOverlayData,requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/moment_overlay.js
+# 3. Nạp danh mục Overlay & Caption VIP (hỗ trợ cả api.locketcamera.com và cloudfunctions.net)
+PDK_Overlay = type=http-response,pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/getMomentOverlayData,requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/moment_overlay.js
 
-# 4. Trả về Quote / Breaking News (Response)
-PDK_Caption = type=http-response,pattern=^https:\/\/api\.locketcamera\.com\/.*generateCaption,requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/generate_caption.js
+# 4. Xử lý trực tiếp Quote & Breaking News trong Aa+ (hỗ trợ cả 2 endpoint)
+PDK_Caption = type=http-request,pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/generateCaption,requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/generate_caption.js
 
 [MITM]
-hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com
+hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net
