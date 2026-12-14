@@ -52,10 +52,11 @@ if (body && body.trim().startsWith("{")) {
     entries["overlay_items"] = JSON.stringify(ovItems);
     rcData.state = "UPDATE";
 
-    let headers = $response.headers;
+    let headers = Object.assign({}, $response.headers);
     delete headers["etag"];
     delete headers["ETag"];
     delete headers["x-firebase-etag"];
+    headers["Content-Type"] = "application/json; charset=utf-8";
 
     $done({ headers: headers, body: JSON.stringify(rcData) });
   } catch (e) {
