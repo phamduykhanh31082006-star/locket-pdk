@@ -124,17 +124,18 @@ function nextFromShuffleBag(pool, storageKey) {
   return item;
 }
 
-let mode = "news";
-try {
-  let savedMode = $persistentStore.read("pdk_last_caption_mode");
-  if (savedMode === "quote" || savedMode === "news") {
-    mode = savedMode;
-  }
-} catch (e) {}
+let rawBody = ($request && $request.body) ? String($request.body) : "";
+let rawLower = rawBody.toLowerCase();
+
+let isQuote = (
+  rawLower.includes("quote") ||
+  rawLower.includes("famous_modern_figures") ||
+  rawLower.includes("attribution")
+);
 
 let resultPayload = {};
 
-if (mode === "quote") {
+if (isQuote) {
   const validCats = ["famous_modern_figures", "greek_philosophy", "film_and_tv", "athlete", "pop_music"];
   let shuffledQuotes = shuffleArray(QUOTES_POOL);
   let quoteItems = shuffledQuotes.map((item, idx) => ({
@@ -147,7 +148,7 @@ if (mode === "quote") {
     quotes: quoteItems
   };
 } else {
-  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v5");
+  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v6");
   let headlineTxt = "BREAKING NEWS: " + cleanNews;
 
   resultPayload = {
@@ -158,17 +159,14 @@ if (mode === "quote") {
 }
 
 let finalBody = JSON.stringify({ result: resultPayload });
-console.log("[PDK_Caption_Resp] mode=" + mode + " | resp=" + finalBody.slice(0, 200));
-
-let respHeaders = ($response && $response.headers) ? Object.assign({}, $response.headers) : {};
-delete respHeaders["content-length"];
-delete respHeaders["Content-Length"];
-delete respHeaders["content-encoding"];
-delete respHeaders["Content-Encoding"];
-respHeaders["Content-Type"] = "application/json; charset=utf-8";
+console.log("[PDK_Caption] isQuote=" + isQuote + " | req=" + rawBody.slice(0, 150) + " | resp=" + finalBody.slice(0, 150));
 
 $done({
-  status: 200,
-  headers: respHeaders,
-  body: finalBody
+  response: {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    body: finalBody
+  }
 });
