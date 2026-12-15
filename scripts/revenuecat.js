@@ -14,7 +14,7 @@ if (url.includes("/v1/subscribers/")) {
 }
 
 const nowIso = new Date().toISOString();
-const joinDate = "2026-12-12T00:00:00Z"; // Ngày tham gia Gold PDKteam (12/12/2026)
+const joinDate = "2006-08-31T00:00:00Z"; // Ngày tham gia Gold PDKteam (12/12/2026)
 const expireDate = "2099-12-31T23:59:59Z";
 const productId = "com.ohoang7.premium.yearly";
 
