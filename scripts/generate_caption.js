@@ -133,7 +133,7 @@ let isQuote = (
   rawLower.includes("attribution")
 );
 
-let resultPayload = {};
+let innerPayload = {};
 
 if (isQuote) {
   const validCats = ["famous_modern_figures", "greek_philosophy", "film_and_tv", "athlete", "pop_music"];
@@ -144,22 +144,23 @@ if (isQuote) {
     category: validCats[idx % validCats.length]
   }));
 
-  resultPayload = {
+  innerPayload = {
     quotes: quoteItems
   };
 } else {
-  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v6");
+  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v7");
   let headlineTxt = "BREAKING NEWS: " + cleanNews;
 
-  resultPayload = {
+  innerPayload = {
     caption: headlineTxt,
     headline: cleanNews,
     text: headlineTxt
   };
 }
 
-let finalBody = JSON.stringify({ result: resultPayload });
-console.log("[PDK_Caption] isQuote=" + isQuote + " | req=" + rawBody.slice(0, 150) + " | resp=" + finalBody.slice(0, 150));
+// Bọc đồng thời cả ở tầng result và result.data để tương thích mọi bản Locket
+let resultObj = Object.assign({ data: innerPayload }, innerPayload);
+let finalBody = JSON.stringify({ result: resultObj });
 
 $done({
   response: {
