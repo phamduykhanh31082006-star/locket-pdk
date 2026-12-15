@@ -124,36 +124,17 @@ function nextFromShuffleBag(pool, storageKey) {
   return item;
 }
 
-let rawBody = ($request && $request.body) ? String($request.body) : "";
-let reqJson = {};
+let mode = "news";
 try {
-  if (rawBody) reqJson = JSON.parse(rawBody);
-} catch (e) {
-  reqJson = {};
-}
-
-let reqData = (reqJson && typeof reqJson === "object" && reqJson.data) ? reqJson.data : (reqJson || {});
-let rawLower = rawBody.toLowerCase();
-let captionType = String(reqData.type || reqData.caption_type || reqData.mode || reqData.overlay_type || "").toLowerCase();
-let respFmt = reqData.response_format || {};
-let schemaName = (typeof respFmt === "object" && respFmt.name) ? String(respFmt.name).toLowerCase() : "";
-let jsonSchemaProps = (respFmt.json_schema && respFmt.json_schema.schema && respFmt.json_schema.schema.properties)
-  ? respFmt.json_schema.schema.properties
-  : {};
-
-let isQuote = (
-  schemaName.includes("quote") ||
-  Boolean(jsonSchemaProps.quotes) ||
-  captionType.includes("quote") ||
-  rawLower.includes('"quote"') ||
-  rawLower.includes('"quotes"') ||
-  rawLower.includes("famous_modern_figures") ||
-  rawLower.includes("attribution")
-);
+  let savedMode = $persistentStore.read("pdk_last_caption_mode");
+  if (savedMode === "quote" || savedMode === "news") {
+    mode = savedMode;
+  }
+} catch (e) {}
 
 let resultPayload = {};
 
-if (isQuote) {
+if (mode === "quote") {
   const validCats = ["famous_modern_figures", "greek_philosophy", "film_and_tv", "athlete", "pop_music"];
   let shuffledQuotes = shuffleArray(QUOTES_POOL);
   let quoteItems = shuffledQuotes.map((item, idx) => ({
@@ -166,7 +147,7 @@ if (isQuote) {
     quotes: quoteItems
   };
 } else {
-  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v4");
+  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v5");
   let headlineTxt = "BREAKING NEWS: " + cleanNews;
 
   resultPayload = {
@@ -175,6 +156,9 @@ if (isQuote) {
     text: headlineTxt
   };
 }
+
+let finalBody = JSON.stringify({ result: resultPayload });
+console.log("[PDK_Caption_Resp] mode=" + mode + " | resp=" + finalBody.slice(0, 200));
 
 let respHeaders = ($response && $response.headers) ? Object.assign({}, $response.headers) : {};
 delete respHeaders["content-length"];
@@ -186,5 +170,5 @@ respHeaders["Content-Type"] = "application/json; charset=utf-8";
 $done({
   status: 200,
   headers: respHeaders,
-  body: JSON.stringify({ result: resultPayload })
+  body: finalBody
 });
