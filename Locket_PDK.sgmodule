@@ -1,8 +1,7 @@
-#!name=PDKteam Locket Gold VIP (Fixed)
-#!desc=Mở khóa Locket Gold, hiện ngày tham gia, Remote Config, quay video dài và Aa+ (Tin nóng & Trích dẫn) cho Shadowrocket VPN
-#!system=ios
+#!name=PDKteam Locket Gold VIP 
+#!desc=Mở khóa Locket Gold By Phạm Duy Khánh, Ngày tham gia Locket Gold 31/08/2006.
+#!system=ios - locket.khoapp.click
 
-[URL Rewrite]
 ^https:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/v1\/projects\/.+\/namespaces\/firebase:streamFetchInvalidations - reject-200
 
 [Script]
