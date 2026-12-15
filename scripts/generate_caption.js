@@ -141,7 +141,6 @@ let jsonSchemaProps = (respFmt.json_schema && respFmt.json_schema.schema && resp
   ? respFmt.json_schema.schema.properties
   : {};
 
-// Nhận diện chuẩn cả Quote lẫn Breaking News dựa trên toàn bộ payload
 let isQuote = (
   schemaName.includes("quote") ||
   Boolean(jsonSchemaProps.quotes) ||
@@ -167,7 +166,7 @@ if (isQuote) {
     quotes: quoteItems
   };
 } else {
-  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v3");
+  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v4");
   let headlineTxt = "BREAKING NEWS: " + cleanNews;
 
   resultPayload = {
@@ -177,14 +176,15 @@ if (isQuote) {
   };
 }
 
+let respHeaders = ($response && $response.headers) ? Object.assign({}, $response.headers) : {};
+delete respHeaders["content-length"];
+delete respHeaders["Content-Length"];
+delete respHeaders["content-encoding"];
+delete respHeaders["Content-Encoding"];
+respHeaders["Content-Type"] = "application/json; charset=utf-8";
+
 $done({
-  response: {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store, no-cache, must-revalidate",
-      "Access-Control-Allow-Origin": "*"
-    },
-    body: JSON.stringify({ result: resultPayload })
-  }
+  status: 200,
+  headers: respHeaders,
+  body: JSON.stringify({ result: resultPayload })
 });
