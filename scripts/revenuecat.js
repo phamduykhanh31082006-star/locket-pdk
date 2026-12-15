@@ -68,16 +68,11 @@ headers["Content-Type"] = "application/json; charset=utf-8";
 
 // Hiển thị thông báo mỗi khi vào Locket và nhận diện Locket Gold
 try {
-  const now = Date.now();
-  const lastNoti = Number($persistentStore.read("pdk_gold_last_noti") || 0);
-  if (now - lastNoti > 5000) {
-    $notification.post(
-      "👑 LOCKET GOLD",
-      "Kích hoạt thành công",
-      "Cảm ơn bạn đã sử dụng Locket Gold By Phạm Duy Khánh"
-    );
-    $persistentStore.write(String(now), "pdk_gold_last_noti");
-  }
+  $notification.post(
+    "👑 LOCKET GOLD",
+    "Kích hoạt thành công",
+    "Cảm ơn bạn đã sử dụng Locket Gold By Phạm Duy Khánh"
+  );
 } catch (e) {}
 
 $done({
