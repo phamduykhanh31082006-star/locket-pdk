@@ -6,7 +6,9 @@ const cacheHeaders = [
   "if-modified-since",
   "If-Modified-Since",
   "x-revenuecat-etag",
-  "X-RevenueCat-ETag"
+  "X-RevenueCat-ETag",
+  "x-firebase-etag",
+  "X-Firebase-Etag"
 ];
 
 for (let h of cacheHeaders) {
