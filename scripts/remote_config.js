@@ -5,6 +5,7 @@ if (body && body.trim().startsWith("{")) {
     let entries = rcData.entries || {};
     rcData.entries = entries;
 
+    // Các tính năng mặc định của bộ PDK
     entries["overlay_navigator_enabled"] = "true";
     entries["beta_features_enabled"] = "true";
     entries["calendar_rewind_enabled"] = "true";
@@ -14,32 +15,17 @@ if (body && body.trim().startsWith("{")) {
     entries["camera_styles_premium"] = "[]";
     entries["live_photos"] = '{"capture":true,"viewing":true,"catch_up":true,"duration":30,"max_duration":30}';
 
-    // Bộ key mở khóa quay video 30 giây trên Locket iOS
-    entries["video_max_duration"] = "30";
-    entries["max_video_duration"] = "30";
-    entries["max_video_duration_seconds"] = "30";
-    entries["video_duration_seconds"] = "30";
-    entries["recording_max_duration"] = "30";
-    entries["gold_video_max_duration"] = "30";
-    entries["locket_gold_video_duration"] = "30";
-    entries["video_duration_limit"] = "30";
-    entries["max_recording_duration"] = "30";
-    entries["live_photo_video_duration"] = "30";
-    entries["enable_long_video"] = "true";
-    entries["gold_video_enabled"] = "true";
-    entries["video_recording_enabled"] = "true";
-    entries["camera_config"] = JSON.stringify({
-      max_video_duration: 30,
-      video_max_duration: 30,
-      gold_max_video_duration: 30,
-      enable_long_video: true
-    });
-    entries["video_config"] = JSON.stringify({
-      max_duration: 30,
-      gold_max_duration: 30,
-      enabled: true
-    });
+    // Kích hoạt nút ổ khóa Riêng tư / Chỉ mình tôi (Private Moments)
+    entries["private_moments_enabled"] = "true";
+    entries["private_moment_enabled"] = "true";
+    entries["only_me_enabled"] = "true";
+    entries["private_post_enabled"] = "true";
+    entries["private_posts_enabled"] = "true";
+    entries["self_moment_enabled"] = "true";
+    entries["enable_private_moments"] = "true";
+    entries["private_audience_enabled"] = "true";
 
+    // Cấu hình Caption & Overlay giữ nguyên từ bản gốc
     entries["overlay_dynamic_captions"] = JSON.stringify([
       "standard", "poll", "quote", "breaking_news", "news", "marquee", "live_news"
     ]);
@@ -52,7 +38,11 @@ if (body && body.trim().startsWith("{")) {
 
     let ovItems = [];
     if (entries["overlay_items"]) {
-      try { ovItems = JSON.parse(entries["overlay_items"]); } catch (e) { ovItems = []; }
+      try {
+        ovItems = JSON.parse(entries["overlay_items"]);
+      } catch (e) {
+        ovItems = [];
+      }
     }
     if (!Array.isArray(ovItems)) ovItems = [];
 
