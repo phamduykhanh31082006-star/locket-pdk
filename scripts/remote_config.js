@@ -12,11 +12,14 @@ if (body && body.trim().startsWith("{")) {
     entries["notify_moment_views"] = "true";
     entries["reply_moment_photo_enabled"] = "true";
     entries["camera_styles_premium"] = "[]";
-    entries["live_photos"] = '{"capture":true,"viewing":true,"catch_up":true}';
+    entries["live_photos"] = '{"capture":true,"viewing":true,"catch_up":true,"duration":30,"max_duration":30}';
 
-    // Nâng giới hạn quay video lên 30 giây
+    // Bộ key mở khóa quay video 30 giây trên Locket iOS
     entries["video_max_duration"] = "30";
     entries["max_video_duration"] = "30";
+    entries["max_video_duration_seconds"] = "30";
+    entries["video_duration_seconds"] = "30";
+    entries["recording_max_duration"] = "30";
     entries["gold_video_max_duration"] = "30";
     entries["locket_gold_video_duration"] = "30";
     entries["video_duration_limit"] = "30";
@@ -24,6 +27,18 @@ if (body && body.trim().startsWith("{")) {
     entries["live_photo_video_duration"] = "30";
     entries["enable_long_video"] = "true";
     entries["gold_video_enabled"] = "true";
+    entries["video_recording_enabled"] = "true";
+    entries["camera_config"] = JSON.stringify({
+      max_video_duration: 30,
+      video_max_duration: 30,
+      gold_max_video_duration: 30,
+      enable_long_video: true
+    });
+    entries["video_config"] = JSON.stringify({
+      max_duration: 30,
+      gold_max_duration: 30,
+      enabled: true
+    });
 
     entries["overlay_dynamic_captions"] = JSON.stringify([
       "standard", "poll", "quote", "breaking_news", "news", "marquee", "live_news"
@@ -63,6 +78,7 @@ if (body && body.trim().startsWith("{")) {
 
     entries["overlay_items"] = JSON.stringify(ovItems);
     rcData.state = "UPDATE";
+    rcData.templateVersion = String(Date.now());
 
     let headers = Object.assign({}, $response.headers);
     delete headers["etag"];
