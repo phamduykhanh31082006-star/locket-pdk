@@ -124,50 +124,32 @@ function nextFromShuffleBag(pool, storageKey) {
   return item;
 }
 
-let rawBody = ($request && $request.body) ? String($request.body) : "";
-let rawLower = rawBody.toLowerCase();
+const validCats = ["famous_modern_figures", "greek_philosophy", "film_and_tv", "athlete", "pop_music"];
+let shuffledQuotes = shuffleArray(QUOTES_POOL);
+let quoteItems = shuffledQuotes.map((item, idx) => ({
+  quote: item.text,
+  attribution: item.author,
+  category: validCats[idx % validCats.length]
+}));
 
-let isQuote = (
-  rawLower.includes("quote") ||
-  rawLower.includes("famous_modern_figures") ||
-  rawLower.includes("attribution")
-);
+let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v8");
+let headlineTxt = "BREAKING NEWS: " + cleanNews;
 
-let innerPayload = {};
+// Trả về đồng thời cả schema của Quote lẫn Breaking News trong cùng 1 response hợp lệ
+// Locket sẽ tự đọc key mà nó cần (quotes cho Trích dẫn, caption/headline/text cho Tin nóng)
+let combinedPayload = {
+  quotes: quoteItems,
+  caption: headlineTxt,
+  headline: cleanNews,
+  text: headlineTxt
+};
 
-if (isQuote) {
-  const validCats = ["famous_modern_figures", "greek_philosophy", "film_and_tv", "athlete", "pop_music"];
-  let shuffledQuotes = shuffleArray(QUOTES_POOL);
-  let quoteItems = shuffledQuotes.map((item, idx) => ({
-    quote: item.text,
-    attribution: item.author,
-    category: validCats[idx % validCats.length]
-  }));
-
-  innerPayload = {
-    quotes: quoteItems
-  };
-} else {
-  let cleanNews = nextFromShuffleBag(NEWS_POOL, "pdk_news_bag_v7");
-  let headlineTxt = "BREAKING NEWS: " + cleanNews;
-
-  innerPayload = {
-    caption: headlineTxt,
-    headline: cleanNews,
-    text: headlineTxt
-  };
-}
-
-// Bọc đồng thời cả ở tầng result và result.data để tương thích mọi bản Locket
-let resultObj = Object.assign({ data: innerPayload }, innerPayload);
-let finalBody = JSON.stringify({ result: resultObj });
+let resultObj = Object.assign({ data: combinedPayload }, combinedPayload);
 
 $done({
-  response: {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8"
-    },
-    body: finalBody
-  }
+  status: 200,
+  headers: {
+    "Content-Type": "application/json; charset=utf-8"
+  },
+  body: JSON.stringify({ result: resultObj })
 });
