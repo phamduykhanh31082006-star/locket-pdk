@@ -5,19 +5,19 @@
 ^https:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/v1\/projects\/.+\/namespaces\/firebase:streamFetchInvalidations - reject-200
 
 [Script]
-# 0. Xóa ETag/If-None-Match trên Request
+# 0. PHẠM 
 PDK_StripETag = type=http-request,pattern=^https:\/\/(api\.revenuecat\.com|firebaseremoteconfig\.googleapis\.com|api\.locketcamera\.com)\/.+,requires-body=0,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/strip_etag.js
 
-# 1. Kích hoạt Locket Gold & Ngày tham gia (RevenueCat)
+# 1. PHẠM DUY
 PDK_Gold = type=http-response,pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^\/\?]+),requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/revenuecat.js
 
-# 2. Mở khóa Firebase Remote Config & Video dài
+# 2. PHẠM DUY KHÁNH
 PDK_RemoteConfig = type=http-response,pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.+\/namespaces\/firebase:fetch,requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/remote_config.js
 
-# 3. Nạp danh mục Overlay & Caption VIP
+# 3. PHẠM DUY KHÁNH - LOCKET
 PDK_Overlay = type=http-response,pattern=^https:\/\/api\.locketcamera\.com\/getMomentOverlayData,requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/moment_overlay.js
 
-# 4. Ghi đè response 200 OK cho Quote & Breaking News
+# 4. PHẠM DUY KHÁNH - LOCKET GOLD
 PDK_Caption = type=http-response,pattern=^https:\/\/api\.locketcamera\.com\/generateCaption,requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/phamduykhanh31082006-star/locket-pdk/main/scripts/generate_caption.js
 
 [MITM]
