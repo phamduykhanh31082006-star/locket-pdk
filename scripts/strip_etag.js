@@ -1,20 +1,19 @@
 let headers = Object.assign({}, $request.headers);
+delete headers["If-None-Match"];
+delete headers["if-none-match"];
+delete headers["If-Modified-Since"];
+delete headers["if-modified-since"];
 
-const cacheHeaders = [
-  "if-none-match",
-  "If-None-Match",
-  "if-modified-since",
-  "If-Modified-Since",
-  "x-revenuecat-etag",
-  "X-RevenueCat-ETag",
-  "x-firebase-etag",
-  "X-Firebase-Etag"
-];
-
-for (let h of cacheHeaders) {
-  if (headers[h] !== undefined) {
-    delete headers[h];
+let url = $request.url || "";
+if (url.includes("firebaseremoteconfig.googleapis.com") && $request.body) {
+  try {
+    let reqBody = JSON.parse($request.body);
+    delete reqBody.lastKnownVersionNumber;
+    delete reqBody.fetchedConfigAgeSeconds;
+    $done({ headers: headers, body: JSON.stringify(reqBody) });
+  } catch (e) {
+    $done({ headers: headers });
   }
+} else {
+  $done({ headers: headers });
 }
-
-$done({ headers: headers });
