@@ -13,6 +13,18 @@ if (body && body.trim().startsWith("{")) {
     entries["reply_moment_photo_enabled"] = "true";
     entries["camera_styles_premium"] = "[]";
     entries["live_photos"] = '{"capture":true,"viewing":true,"catch_up":true}';
+
+    // Nâng giới hạn quay video lên 30 giây
+    entries["video_max_duration"] = "30";
+    entries["max_video_duration"] = "30";
+    entries["gold_video_max_duration"] = "30";
+    entries["locket_gold_video_duration"] = "30";
+    entries["video_duration_limit"] = "30";
+    entries["max_recording_duration"] = "30";
+    entries["live_photo_video_duration"] = "30";
+    entries["enable_long_video"] = "true";
+    entries["gold_video_enabled"] = "true";
+
     entries["overlay_dynamic_captions"] = JSON.stringify([
       "standard", "poll", "quote", "breaking_news", "news", "marquee", "live_news"
     ]);
