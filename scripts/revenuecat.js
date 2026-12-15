@@ -14,7 +14,7 @@ if (url.includes("/v1/subscribers/")) {
 }
 
 const nowIso = new Date().toISOString();
-const joinDate = "2024-01-01T00:00:00Z"; // Ngày tham gia hiển thị trên huy hiệu Gold
+const joinDate = "2026-12-12T00:00:00Z"; // Ngày tham gia Gold PDKteam (12/12/2026)
 const expireDate = "2099-12-31T23:59:59Z";
 const productId = "com.ohoang7.premium.yearly";
 
@@ -22,12 +22,10 @@ obj.request_date = nowIso;
 obj.request_date_ms = Date.now();
 obj.subscriber = obj.subscriber || {};
 
-// Giữ lại first_seen gốc của user nếu server có trả về, nếu không thì dùng joinDate
-if (!obj.subscriber.first_seen) {
-  obj.subscriber.first_seen = joinDate;
-}
+// Ép ghi đè cứng first_seen để Locket hiển thị đúng ngày tham gia Gold
+obj.subscriber.first_seen = joinDate;
 obj.subscriber.last_seen = nowIso;
-obj.subscriber.original_purchase_date = obj.subscriber.first_seen;
+obj.subscriber.original_purchase_date = joinDate;
 
 if (userId) {
   obj.subscriber.original_app_user_id = userId;
@@ -40,10 +38,10 @@ obj.subscriber.subscriptions[productId] = {
   expires_date: expireDate,
   grace_period_expires_date: null,
   is_sandbox: false,
-  original_purchase_date: obj.subscriber.first_seen,
+  original_purchase_date: joinDate,
   ownership_type: "PURCHASED",
   period_type: "normal",
-  purchase_date: obj.subscriber.first_seen,
+  purchase_date: joinDate,
   refunded_at: null,
   store: "app_store",
   unsubscribe_detected_at: null
@@ -55,10 +53,9 @@ const goldEntitlement = {
   expires_date: expireDate,
   grace_period_expires_date: null,
   product_identifier: productId,
-  purchase_date: obj.subscriber.first_seen
+  purchase_date: joinDate
 };
 
-// Gán cả 2 biến thể chữ hoa/thường để tương thích mọi bản build Locket
 obj.subscriber.entitlements["Gold"] = goldEntitlement;
 obj.subscriber.entitlements["gold"] = goldEntitlement;
 
