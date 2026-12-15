@@ -66,6 +66,18 @@ delete headers["x-revenuecat-etag"];
 delete headers["X-RevenueCat-ETag"];
 headers["Content-Type"] = "application/json; charset=utf-8";
 
+// Hiển thị thông báo kích hoạt 1 lần duy nhất khi vào Locket
+try {
+  if (!$persistentStore.read("pdk_gold_welcomed_v1")) {
+    $notification.post(
+      "👑 LOCKET GOLD — PHẠM DUY KHÁNH",
+      "Locket Gold đã được kích hoạt",
+      "Cảm ơn vì đã tin tưởng! Bấm vào để bắt đầu sử dụng."
+    );
+    $persistentStore.write("1", "pdk_gold_welcomed_v1");
+  }
+} catch (e) {}
+
 $done({
   status: 200,
   headers: headers,
