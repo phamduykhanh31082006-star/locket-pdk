@@ -66,15 +66,17 @@ delete headers["x-revenuecat-etag"];
 delete headers["X-RevenueCat-ETag"];
 headers["Content-Type"] = "application/json; charset=utf-8";
 
-// Hiển thị thông báo kích hoạt 1 lần duy nhất khi vào Locket
+// Hiển thị thông báo mỗi khi vào Locket và nhận diện Locket Gold
 try {
-  if (!$persistentStore.read("pdk_gold_welcomed_v1")) {
+  const now = Date.now();
+  const lastNoti = Number($persistentStore.read("pdk_gold_last_noti") || 0);
+  if (now - lastNoti > 5000) {
     $notification.post(
-      "👑 LOCKET GOLD — PHẠM DUY KHÁNH",
-      "Locket Gold đã được kích hoạt",
-      "Cảm ơn vì đã tin tưởng! Bấm vào để bắt đầu sử dụng."
+      "👑 LOCKET GOLD",
+      "Kích hoạt thành công",
+      "Cảm ơn bạn đã sử dụng Locket Gold By Phạm Duy Khánh"
     );
-    $persistentStore.write("1", "pdk_gold_welcomed_v1");
+    $persistentStore.write(String(now), "pdk_gold_last_noti");
   }
 } catch (e) {}
 
