@@ -14,7 +14,7 @@ if (url.includes("/v1/subscribers/")) {
 }
 
 const nowIso = new Date().toISOString();
-const joinDate = "2006-08-31T00:00:00Z"; // Ngày tham gia Gold PDKteam (12/12/2026)
+const joinDate = "2006-08-31T00:00:00Z";
 const expireDate = "2099-12-31T23:59:59Z";
 const productId = "com.ohoang7.premium.yearly";
 
@@ -22,7 +22,6 @@ obj.request_date = nowIso;
 obj.request_date_ms = Date.now();
 obj.subscriber = obj.subscriber || {};
 
-// Ép ghi đè cứng first_seen để Locket hiển thị đúng ngày tham gia Gold
 obj.subscriber.first_seen = joinDate;
 obj.subscriber.last_seen = nowIso;
 obj.subscriber.original_purchase_date = joinDate;
@@ -66,16 +65,16 @@ delete headers["x-revenuecat-etag"];
 delete headers["X-RevenueCat-ETag"];
 headers["Content-Type"] = "application/json; charset=utf-8";
 
-// Hiển thị thông báo mỗi khi vào Locket và nhận diện Locket Gold
-// Hiển thị thông báo mỗi khi vào Locket và nhận diện Locket Gold
+// Hiển thị thông báo tối đa 1 lần mỗi 5 phút (300.000 ms) khi vào Locket
 try {
   const now = Date.now();
+  const cooldownMs = 5 * 60 * 1000;
   const lastNoti = Number($persistentStore.read("pdk_gold_last_noti") || 0);
-  if (now - lastNoti > 5000) {
+  if (now - lastNoti >= cooldownMs) {
     $notification.post(
       "👑 LOCKET GOLD",
       "Kích hoạt thành công",
-      "Cảm ơn bạn đã sử dụng Locket Gold By Phạm Duy Khánh 0347599605"
+      "Cảm ơn bạn đã tin tưởng và sử dụng Locket Gold\nBy Phạm Duy Khánh 0347599605 - Xin cảm ơn"
     );
     $persistentStore.write(String(now), "pdk_gold_last_noti");
   }
